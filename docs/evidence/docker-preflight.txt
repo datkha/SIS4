@@ -1,0 +1,8 @@
+5 December 2026, SIS4 setup preflight
+Command: ./scripts/k8s/up.sh
+Exit code: 1
+Docker Engine is not ready. Open Docker Desktop, wait for Engine running, then retry.
+
+The preflight stopped before kind cluster creation or image builds.
+A prior normal Docker Desktop restart timed out while stopping existing processes.
+No force quit or reset was performed.

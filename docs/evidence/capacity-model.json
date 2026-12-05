@@ -1,0 +1,299 @@
+{
+  "assumptions": {
+    "node_cpu": 2,
+    "node_memory_mib": 2048,
+    "minimum_workers": 2,
+    "node_price_per_hour": 0.1,
+    "hours": 730
+  },
+  "scenarios": {
+    "base": {
+      "workloads": [
+        {
+          "name": "redis",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 32.0
+        },
+        {
+          "name": "shortener",
+          "replicas": 3,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "traefik",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 64.0
+        },
+        {
+          "name": "postgres",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        }
+      ],
+      "requested_cpu_m": 500.0,
+      "requested_memory_mib": 608.0,
+      "node_count_lower_bound": 1,
+      "modeled_workers": 2,
+      "modeled_worker_cost": 146.0
+    },
+    "rolling_active_surge": {
+      "workloads": [
+        {
+          "name": "redis",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 32.0
+        },
+        {
+          "name": "shortener",
+          "replicas": 4,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "traefik",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 64.0
+        },
+        {
+          "name": "postgres",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        }
+      ],
+      "requested_cpu_m": 600.0,
+      "requested_memory_mib": 736.0,
+      "node_count_lower_bound": 1,
+      "modeled_workers": 2,
+      "modeled_worker_cost": 146.0
+    },
+    "rolling_with_terminating": {
+      "workloads": [
+        {
+          "name": "redis",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 32.0
+        },
+        {
+          "name": "shortener",
+          "replicas": 6,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "traefik",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 64.0
+        },
+        {
+          "name": "postgres",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        }
+      ],
+      "requested_cpu_m": 800.0,
+      "requested_memory_mib": 992.0,
+      "node_count_lower_bound": 1,
+      "modeled_workers": 2,
+      "modeled_worker_cost": 146.0
+    },
+    "blue_green": {
+      "workloads": [
+        {
+          "name": "redis",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 32.0
+        },
+        {
+          "name": "shortener",
+          "replicas": 3,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "shortener-green",
+          "replicas": 3,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "traefik",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 64.0
+        },
+        {
+          "name": "postgres",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        }
+      ],
+      "requested_cpu_m": 800.0,
+      "requested_memory_mib": 992.0,
+      "node_count_lower_bound": 1,
+      "modeled_workers": 2,
+      "modeled_worker_cost": 146.0
+    },
+    "canary": {
+      "workloads": [
+        {
+          "name": "redis",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 32.0
+        },
+        {
+          "name": "shortener",
+          "replicas": 3,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "shortener-canary",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "traefik",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 64.0
+        },
+        {
+          "name": "postgres",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        }
+      ],
+      "requested_cpu_m": 600.0,
+      "requested_memory_mib": 736.0,
+      "node_count_lower_bound": 1,
+      "modeled_workers": 2,
+      "modeled_worker_cost": 146.0
+    },
+    "hpa_min": {
+      "workloads": [
+        {
+          "name": "redis",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 32.0
+        },
+        {
+          "name": "shortener",
+          "replicas": 3,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "traefik",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 64.0
+        },
+        {
+          "name": "postgres",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "metrics-server",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 200.0
+        }
+      ],
+      "requested_cpu_m": 600.0,
+      "requested_memory_mib": 808.0,
+      "node_count_lower_bound": 1,
+      "modeled_workers": 2,
+      "modeled_worker_cost": 146.0
+    },
+    "hpa_max": {
+      "workloads": [
+        {
+          "name": "redis",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 32.0
+        },
+        {
+          "name": "shortener",
+          "replicas": 6,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "traefik",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 50.0,
+          "pod_memory_mib": 64.0
+        },
+        {
+          "name": "postgres",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 128.0
+        },
+        {
+          "name": "metrics-server",
+          "replicas": 1,
+          "qos": "Burstable",
+          "pod_cpu_m": 100.0,
+          "pod_memory_mib": 200.0
+        }
+      ],
+      "requested_cpu_m": 900.0,
+      "requested_memory_mib": 1192.0,
+      "node_count_lower_bound": 1,
+      "modeled_workers": 2,
+      "modeled_worker_cost": 146.0
+    }
+  },
+  "scope": "Aggregate request lower bound, not exact bin packing or production capacity; excludes control plane, storage, network and provider fees"
+}

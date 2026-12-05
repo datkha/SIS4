@@ -1,0 +1,28 @@
+syntax = "proto3";
+package shortener.v1;
+
+// A comparison interface. Public browser redirects still use HTTP GET /{code}.
+service Shortener {
+  rpc CreateLink(CreateLinkRequest) returns (LinkReply);
+  rpc ResolveLink(ResolveLinkRequest) returns (LinkReply);
+  rpc GetStats(ResolveLinkRequest) returns (StatsReply);
+}
+
+message CreateLinkRequest {
+  string url = 1;
+  optional string expires_at = 2;
+}
+message ResolveLinkRequest { string code = 1; }
+message LinkReply {
+  string code = 1;
+  string short_url = 2;
+  string url = 3;
+  string created_at = 4;
+  optional string expires_at = 5;
+}
+message StatsReply {
+  string code = 1;
+  int64 redirects = 2;
+  string as_of = 3;
+  bool approximate = 4;
+}

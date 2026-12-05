@@ -1,0 +1,173 @@
+{
+  "result": "pass",
+  "scope": "Offline declarations and schemas; not live Kubernetes evidence",
+  "profiles": [
+    {
+      "profile": "base",
+      "objects": 20,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "blue-green",
+      "objects": 21,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 21,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "blue-green-green",
+      "objects": 21,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 21,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "canary-10",
+      "objects": 24,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 24,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "canary-100",
+      "objects": 24,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 24,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "cpu-high",
+      "objects": 22,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 22,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "cpu-low",
+      "objects": 22,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 22,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "hpa",
+      "objects": 21,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 21,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "qos-best-effort",
+      "objects": 20,
+      "references": "pass",
+      "api_qos_from_declaration": "BestEffort",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "qos-guaranteed",
+      "objects": 20,
+      "references": "pass",
+      "api_qos_from_declaration": "Guaranteed",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "rolling-v2",
+      "objects": 20,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "rollout-v2",
+      "objects": 20,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "scale-5",
+      "objects": 20,
+      "references": "pass",
+      "api_qos_from_declaration": "Burstable",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "profile": "metrics-server",
+      "objects": 9,
+      "references": "pass",
+      "schema": {
+        "valid": 9,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ]
+}

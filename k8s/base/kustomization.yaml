@@ -1,0 +1,32 @@
+# Public demonstration credentials for the isolated local lab only.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sis4
+resources:
+- namespace.yaml
+- postgres.yaml
+- redis.yaml
+- api.yaml
+configMapGenerator:
+- name: shortener-settings
+  literals:
+  - HTTP_HOST=0.0.0.0
+  - GRPC_HOST=0.0.0.0
+  - REDIS_URL=redis://redis:6379/0
+  - SHORT_BASE_URL=http://127.0.0.1:8084
+  - REQUEST_TIMEOUT_MS=1000
+  - POSTGRES_DB=shortener
+  - POSTGRES_USER=shortener
+  - ENABLE_LAB_ENDPOINTS=true
+  - DRAIN_SECONDS=5
+  - SHUTDOWN_TIMEOUT_SECONDS=8
+  - LAB_ITERATIONS=50000
+- name: postgres-init
+  files:
+  - 001_schema.sql=schema.sql
+secretGenerator:
+- name: shortener-secrets
+  literals:
+  - API_KEY=local-demo-key
+  - POSTGRES_PASSWORD=local-demo-db-password
+  - DATABASE_URL=postgresql://shortener:local-demo-db-password@postgres:5432/shortener

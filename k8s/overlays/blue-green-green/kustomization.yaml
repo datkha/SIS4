@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sis4
+resources:
+- ../blue-green
+patches:
+- patch: |
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: shortener
+    spec:
+      selector:
+        app: shortener
+        track: green

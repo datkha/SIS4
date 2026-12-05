@@ -1,0 +1,24 @@
+http:
+  routers:
+    sis4-release:
+      rule: PathPrefix(`/`)
+      entryPoints:
+      - web
+      priority: 100
+      service: sis4-release
+  services:
+    sis4-release:
+      weighted:
+        services:
+        - name: stable
+          weight: 90
+        - name: canary
+          weight: 10
+    stable:
+      loadBalancer:
+        servers:
+        - url: http://shortener-stable.sis4.svc.cluster.local
+    canary:
+      loadBalancer:
+        servers:
+        - url: http://shortener-canary.sis4.svc.cluster.local

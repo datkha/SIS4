@@ -1,0 +1,39 @@
+{
+  "result": "pass",
+  "variants": [
+    {
+      "variant": ".",
+      "objects": 20,
+      "references": "pass",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "variant": "k8s/overlays/scale-5",
+      "objects": 20,
+      "references": "pass",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "variant": "k8s/overlays/rollout-v2",
+      "objects": 20,
+      "references": "pass",
+      "schema": {
+        "valid": 20,
+        "invalid": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "scope": "Offline render, references and schemas; not a running cluster test"
+}

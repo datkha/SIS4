@@ -1,0 +1,8 @@
+7 shell scripts passed bash -n
+scripts/highload/demo.sh
+scripts/k8s/common.sh
+scripts/k8s/demo.sh
+scripts/k8s/down.sh
+scripts/k8s/inspect.sh
+scripts/k8s/kubectl.sh
+scripts/k8s/up.sh

@@ -1,0 +1,5 @@
+{
+  "url": "https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.1/components.yaml",
+  "sha256": "4a672c4891902573a3ff753cece5de1bf1f55dd053403dfec39df9d1636b7ff1",
+  "note": "Pinned official HTTPS release asset; local lab TLS override is separate"
+}

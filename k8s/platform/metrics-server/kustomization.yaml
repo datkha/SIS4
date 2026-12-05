@@ -1,0 +1,10 @@
+# kind only: self-signed kubelet certificates; do not use this TLS override in production.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- upstream.yaml
+patches:
+- target:
+    kind: Deployment
+    name: metrics-server
+  patch: "- op: add\n  path: /spec/template/spec/containers/0/args/-\n  value: --kubelet-insecure-tls\n"

@@ -1,0 +1,42 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sis4
+resources:
+- ../../base
+- ../../ingress
+- canary.yaml
+- services.yaml
+patches:
+- patch: |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: traefik
+    spec:
+      template:
+        spec:
+          containers:
+          - name: traefik
+            args:
+            - --providers.kubernetesingress=true
+            - --providers.kubernetesingress.namespaces=sis4
+            - --providers.kubernetesingress.ingressclass=sis4-traefik
+            - --providers.file.filename=/etc/traefik/dynamic/routing.yaml
+            - --providers.file.watch=true
+            - --entrypoints.web.address=:8000
+            - --entrypoints.health.address=:9000
+            - --ping=true
+            - --ping.entrypoint=health
+            - --log.level=INFO
+            volumeMounts:
+            - name: release-routing
+              mountPath: /etc/traefik/dynamic
+              readOnly: true
+          volumes:
+          - name: release-routing
+            configMap:
+              name: release-routing
+configMapGenerator:
+- name: release-routing
+  files:
+  - routing.yaml
