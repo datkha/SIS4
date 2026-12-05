@@ -2,7 +2,7 @@
 
 **Syrym Datkha, group P1.** I extended my Python URL shortener from SIS 3 with resource and QoS profiles, graceful shutdown, CPU-based HPA, release strategies, database restore checks and a capacity model.
 
-**Verification status, 5 December 2026:** offline checks passed; live cluster experiments have not run because the local Docker Engine is unavailable. The repository includes runnable experiments, not fabricated performance results. See [verification](docs/VERIFICATION.md), [experiment instructions](docs/EXPERIMENTS.md) and [the Russian defense guide](docs/DEFENSE_RU.md).
+**Verification status, 5 December 2026:** the local cluster is running. All **42 tests** and all **7 SIS4 scenarios** passed in recorded runs. HPA reached 6 Ready API Pods from an initial 3; canary routing returned 180 v1 and 20 v2 responses out of 200; the database dump restored successfully into a separate database. See [verification](docs/VERIFICATION.md), [experiment instructions](docs/EXPERIMENTS.md) and [the Russian defense guide](docs/DEFENSE_RU.md).
 
 ## 1. Start the application
 
@@ -74,7 +74,7 @@ One API Pod requests **100m CPU / 128Mi RAM** and has limits of **500m / 256Mi**
 
 For the one-container Pods used here, matching CPU and memory requests and limits produces Guaranteed QoS. Across multi-container Pods every container must meet the corresponding requirements. Admission defaults can change a declared BestEffort profile. QoS influences behavior under resource pressure; Guaranteed does not promise zero restarts or a latency SLO. [Pod QoS](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/).
 
-The CPU experiment keeps the request at 50m and memory at 128Mi / 256Mi, changing only the CPU limit from **100m to 1000m**. Both profiles remain Burstable. It runs fixed PBKDF2 work at concurrency 8, on the same target node, and records three trials plus changes in `nr_periods`, `nr_throttled` and throttled time. The expected mechanism is that quota waits add latency, especially to the tail; actual results must come from the experiment. `p99` is the latency at or below which approximately 99% of successful measured calls fall. The experiment is synthetic CPU work, not URL redirect capacity.
+The CPU experiment keeps the request at 50m and memory at 128Mi / 256Mi, changing only the CPU limit from **100m to 1000m**. It targets the Pod IP directly to isolate CPU latency from Service readiness withdrawal; probe warnings are reported separately. Both profiles remain Burstable. It runs fixed PBKDF2 work at concurrency 8, on the same target node, and records three trials plus changes in `nr_periods`, `nr_throttled` and throttled time. The expected mechanism is that quota waits add latency, especially to the tail; actual results must come from the experiment. `p99` is the latency at or below which approximately 99% of successful measured calls fall. The experiment is synthetic CPU work, not URL redirect capacity. In this run, median trial p99 was **2097.4 ms at 100m** and **192.0 ms at 1000m**, with 600 successful measured requests per profile and no measured request errors. Throttling remained observable in both profiles.
 
 ## 4. Probes and graceful shutdown
 

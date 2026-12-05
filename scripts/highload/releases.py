@@ -18,6 +18,17 @@ def wait_build(build):
     )
 
 
+def wait_ingress_settled():
+    def settled():
+        pods = get("pods", selector="app=traefik")["items"]
+        return len(pods) == 1 and not pods[0]["metadata"].get("deletionTimestamp")
+
+    # Deployment readiness can precede removal of the old controller Pod.
+    # Measure the canary distribution after that transition, not during it.
+    wait_for(settled, "old ingress controller Pod to finish", seconds=90)
+    wait_for(lambda: sum(build_distribution(10).values()) == 10, "ingress routing", seconds=60)
+
+
 def main():
     report = {
         "result": "running",
@@ -54,6 +65,7 @@ def main():
         apply_profile("canary-10")
         rollout("shortener-canary", 1)
         rollout("traefik", 1)
+        wait_ingress_settled()
         distribution = build_distribution(200)
         assert set(distribution) == {"v1", "v2"}, distribution
         fraction = distribution["v2"] / sum(distribution.values())
@@ -61,6 +73,7 @@ def main():
         record(report, "canary_90_10", {"observed": distribution, "observed_v2_fraction": fraction})
         apply_profile("canary-100")
         rollout("traefik", 1)
+        wait_ingress_settled()
         wait_build("v2")
         record(report, "canary_promotion", {"builds": build_distribution()})
         reset_base()

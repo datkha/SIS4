@@ -1,0 +1,66 @@
+{
+  "started_at": "2026-12-05T06:41:33.730938+00:00",
+  "full": false,
+  "checks": [
+    {
+      "check": "server_side_manifest_validation",
+      "result": "pass",
+      "observed": {
+        "result": "accepted"
+      }
+    },
+    {
+      "check": "ingress_to_application",
+      "result": "pass",
+      "observed": {
+        "status": 200
+      }
+    },
+    {
+      "check": "idempotency_and_conflict",
+      "result": "pass",
+      "observed": {
+        "code": "J6QVmtIT",
+        "conflict_status": 409
+      }
+    },
+    {
+      "check": "browser_redirect",
+      "result": "pass",
+      "observed": {
+        "status": 302,
+        "location": "https://example.com/sis4/5d21db0f-54e6-4da1-b092-247075fe2b08"
+      }
+    },
+    {
+      "check": "requests_reached_multiple_pods",
+      "result": "pass",
+      "observed": {
+        "shortener-666875756c-jqjjl": 5,
+        "shortener-666875756c-676wl": 6,
+        "shortener-666875756c-px4tk": 4
+      }
+    },
+    {
+      "check": "in_cluster_dns_and_grpc",
+      "result": "pass",
+      "observed": [
+        "{\"postgres.sis4.svc.cluster.local\": \"10.96.66.76\", \"redis.sis4.svc.cluster.local\": \"10.96.135.120\", \"shortener.sis4.svc.cluster.local\": \"10.96.154.136\"}",
+        "gRPC service discovery returned https://example.com/sis4/5d21db0f-54e6-4da1-b092-247075fe2b08"
+      ]
+    },
+    {
+      "check": "pod_replacement_and_stable_service",
+      "result": "pass",
+      "observed": {
+        "deleted": "shortener-666875756c-676wl",
+        "replacement": [
+          "shortener-666875756c-nkb85"
+        ],
+        "service_ip": "10.96.154.136"
+      }
+    }
+  ],
+  "result": "pass",
+  "finished_at": "2026-12-05T06:41:40.831400+00:00"
+}

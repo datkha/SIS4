@@ -1,39 +1,47 @@
 # SIS4 verification record
 
-Date: **5 December 2026**, Asia/Almaty. This record separates local code/configuration checks from cluster observations.
+**5 December 2026, Asia/Almaty. Runtime verification completed.** Docker is available, cluster `sis4` is running and the base application has three Ready API Pods.
 
-## Checks completed
+## Code and configuration
 
-| Check | Observed result | Evidence |
+| Check | Result | Evidence |
 |---|---|---|
-| Domain, retries and SIS4 unit tests | **27 passed** | [unit-tests.txt](evidence/unit-tests.txt) |
-| Ruff lint | Passed | [lint.txt](evidence/lint.txt) |
-| Ruff format check | 53 files already formatted | [format.txt](evidence/format.txt) |
-| Shell syntax | 7 scripts passed `bash -n` | [shell-syntax.txt](evidence/shell-syntax.txt) |
-| All Kustomize profiles, references and strict schemas | **14 profiles, 284 valid object occurrences; 0 invalid/errors/skipped**, Kubernetes 1.34.3 schemas, kubeconform v0.7.0 | [manifests.json](evidence/manifests.json) |
-| Capacity arithmetic from rendered manifests | Completed with explicit illustrative inputs | [capacity-model.json](evidence/capacity-model.json) |
+| Full suite with real PostgreSQL and Redis | **42 passed**, including 14 storage/protocol integration tests | [tests.txt](evidence/tests.txt), [JUnit](evidence/tests.xml) |
+| Domain, retries and SIS4 tests without storage | **28 passed** | [unit-tests.txt](evidence/unit-tests.txt) |
+| Ruff lint and format | Passed | [lint.txt](evidence/lint.txt), [format.txt](evidence/format.txt) |
+| Shell syntax | 7 scripts passed | [shell-syntax.txt](evidence/shell-syntax.txt) |
+| Strict Kubernetes 1.34.3 schemas and references | **14 profiles, 284 valid object occurrences; 0 invalid/errors/skipped** | [manifests.json](evidence/manifests.json) |
+| Capacity arithmetic | Passed with hypothetical inputs | [capacity-model.json](evidence/capacity-model.json) |
 
-Object occurrences include the same base resources rendered in different profiles; they are not 284 different resources deployed into a cluster. The validator also checks selectors, named ports, configuration references, HPA replica ownership, declared QoS, shutdown settings, canary weights, duplicate SQL initialization content and the vendored metrics-server SHA-256.
+The 284 occurrences include base resources rendered in multiple profiles. The validator checks expected namespaces, ServiceAccount binding namespaces, selectors, references, ports, QoS, HPA settings and shutdown declarations.
 
-The unit tests check configuration parsing, drain-marker reset, readiness/liveness behavior, authenticated opt-in lab fixtures, an in-process in-flight response, percentile handling and capacity calculations. ASGI unit tests do not send real Kubernetes termination signals. Existing storage integration tests require PostgreSQL/Redis and were not run during this SIS4 verification.
+## Live observations
 
-## Runtime blocker
+[Report index](evidence/scenario-summary.json): the baseline and seven SIS4 scenarios passed in recorded runs after fixes. The initial combined run stopped on failures retained below.
 
-Docker Engine checks timed out. A normal `docker desktop restart --timeout 30` failed to stop the existing Docker Desktop/backend/helper processes before its deadline. The final [setup preflight](evidence/docker-preflight.txt) exited before cluster creation. No force quit, factory reset, volume deletion or deletion of another project's containers was performed.
+| Scenario | Observed result | Evidence |
+|---|---|---|
+| Baseline | Ingress, create/idempotency/conflict, real 302, multiple API Pods, internal DNS/gRPC and replacement passed | [kubernetes.json](evidence/kubernetes.json) |
+| QoS | Three Ready Pods observed as Burstable, Guaranteed and BestEffort in turn | [qos.json](evidence/qos.json) |
+| Shutdown | Readiness 503; in-flight 7-second request returned 200; three API Pods Ready afterward | [graceful-shutdown.json](evidence/graceful-shutdown.json) |
+| Releases | Rolling v2; blue-green switch/rollback; canary **180 v1 + 20 v2** of 200; full promotion and rollback | [releases.json](evidence/releases.json) |
+| CPU | 600 successful measured requests per profile, no request errors; median trial p99 **2097.4 ms at 100m**, **192.0 ms at 1000m** | [cpu-throttling.json](evidence/cpu-throttling.json) |
+| HPA | Real CPU metrics; Ready replicas **3 → 6**; no load errors | [hpa.json](evidence/hpa.json) |
+| Placement | Three idle Pods requested 7000m each; a Pod became Unschedulable due to insufficient CPU on the two workers | [pending-capacity.json](evidence/pending-capacity.json) |
+| Restore | 6720-byte custom dump restored to a separate DB; known link verified; source DB not overwritten | [database-backup.json](evidence/database-backup.json) |
 
-Consequently, the following are **not verified** in this delivery:
+CPU testing addresses the Pod directly, bypassing Service readiness. It uses fixed PBKDF2 work at concurrency 8 on the same target node. The approximately 10.9 ratio compares median trial p99 values, not pooled p99. Both profiles still throttled: roughly 98.7–99.0% of quota periods at 100m versus 87.5–88.0% at 1000m. These are not percentages of delayed requests. Raw samples and cgroup deltas are retained. This is not URL redirect capacity or proof of an SLO.
 
-- Docker image builds and creation of the SIS4 kind cluster.
-- Live Pod QoS status, CPU throttling/p99 measurements and metrics-server availability.
-- HPA creating additional Ready Pods, or real node provisioning.
-- Live graceful shutdown, routing transitions, canary proportions and rollback.
-- Live PostgreSQL dump/restore and storage integration tests.
+The HPA load generator runs inside one API Pod and contributes CPU usage. All kind nodes share one physical computer. [Environment](evidence/runtime-environment.json): Docker 29.2.1, 10 Docker CPUs, approximately 7.65Gi RAM, Kubernetes 1.34.3.
 
-No SIS4 runtime reports or latency numbers were fabricated. `manifests.json` describes offline declarations; `capacity-model.json` is a calculation. Historical SIS2 measurements and SIS3 records remain historical.
+## Issues corrected
 
-## Complete runtime verification
+- The root Kustomize file still named SIS3. It now names SIS4, and namespace assertions were added. The accidentally created namespace in this new teaching cluster was removed.
+- Readiness connections after SIGTERM caused port-forward to exit on connection-refused and tear down existing streams. The test now stops probing after the first 503. Application logs showed completion; the corrected client receives the response. [Failed observation](evidence/graceful-shutdown-initial-failure.json), [diagnostic](evidence/shutdown-portforward-debug.txt).
+- Canary sampling started during controller replacement. It now waits for the old controller Pod to finish and routing to respond. Plain-text ingress errors retain their HTTP status. [Initial failure](evidence/releases-initial-failure.json). This does not prove zero downtime during replacement.
+- The first CPU test used a Service. At 100m a readiness timeout withdrew its backend, causing six connection errors. Direct Pod addressing isolates CPU latency; probe warnings are recorded separately. The original Service availability failure remains evidence. [Failed run](evidence/cpu-service-path-initial-failure.json), [events](evidence/cpu-service-path-initial-events.json).
 
-After Docker Desktop shows a working Engine:
+## Reproduce
 
 ```bash
 uv sync --frozen
@@ -42,6 +50,8 @@ uv sync --frozen
 ./scripts/highload/demo.sh --scenario all
 ```
 
-Review every live report listed in [EXPERIMENTS.md](EXPERIMENTS.md), including errors and scope, before updating this record. A failed experiment should remain a failed observation until its cause is fixed. Node autoscaling remains an architectural explanation and Pending-Pod experiment: this kind lab intentionally has no infrastructure provider that provisions new nodes.
+Full tests used temporary port-forwards of this cluster's PostgreSQL and Redis to host ports 15432 and 16379, plus the demonstration database URL and Redis URL as environment variables. Those forwarding processes were closed afterward. The base application remains at http://127.0.0.1:8084/docs. HPA and temporary experiment Deployments are removed; metrics-server remains installed.
 
-The setup is restricted to local cluster `sis4`. Intentional deletion via `down.sh --delete-lab-data` destroys this cluster's local database data and is not a runtime verification step.
+## Limits
+
+No infrastructure-backed node autoscaler or cloud machine was provisioned. Node autoscaling is covered by the Pending-Pod experiment and architecture explanation. There is no machine-level HA, PostgreSQL replication/failover, production RPO/RTO, continuous release-availability measurement or demonstrated 5000 RPS capacity. Historical SIS2 results do not establish Kubernetes performance. The cost model uses an assumed price. Deleting this local cluster destroys its database volume.

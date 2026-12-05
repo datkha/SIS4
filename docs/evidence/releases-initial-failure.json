@@ -1,0 +1,44 @@
+{
+  "result": "fail",
+  "scope": "image build marker changes; same functional application code",
+  "checks": [
+    {
+      "check": "rolling",
+      "observed": {
+        "builds": {
+          "v2": 100
+        },
+        "replica_sets": 4
+      },
+      "result": "pass"
+    },
+    {
+      "check": "blue_green_prepared",
+      "observed": {
+        "blue_ready": 3,
+        "green_ready": 3,
+        "active": "blue"
+      },
+      "result": "pass"
+    },
+    {
+      "check": "blue_green_switch",
+      "observed": {
+        "selector": {
+          "app": "shortener",
+          "track": "green"
+        }
+      },
+      "result": "pass"
+    },
+    {
+      "check": "blue_green_rollback",
+      "observed": {
+        "active": "blue"
+      },
+      "result": "pass"
+    }
+  ],
+  "error": "Remote end closed connection without response",
+  "finished_at": "2026-12-05T06:47:34.772971+00:00"
+}

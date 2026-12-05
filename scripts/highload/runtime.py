@@ -123,7 +123,12 @@ def request(path, method="GET", body=None, port=None, timeout=12, key=None, idem
         conn.request(method, path, json.dumps(body) if body is not None else None, headers)
         response = conn.getresponse()
         data = response.read()
-        return response.status, json.loads(data) if data else None
+        try:
+            payload = json.loads(data) if data else None
+        except json.JSONDecodeError:
+            # Ingress errors can be plain text; preserve their status and body.
+            payload = {"raw": data.decode(errors="replace")[:512]}
+        return response.status, payload
     finally:
         conn.close()
 

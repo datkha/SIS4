@@ -1,0 +1,32 @@
+Forwarding from 127.0.0.1:18084 -> 8000
+Forwarding from [::1]:18084 -> 8000
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+Handling connection for 18084
+E1205 11:44:50.579487    8294 portforward.go:424] "Unhandled Error" err="an error occurred forwarding 18084 -> 8000: error forwarding port 8000 to pod dd10bdc1093321061c340b5d8ab82949d0ad06abacb41219120b6ce47f613f57, uid : failed to execute portforward in network namespace \"/var/run/netns/cni-10b3f36c-8805-9e72-c264-a081da424521\": failed to connect to localhost:8000 inside namespace \"dd10bdc1093321061c340b5d8ab82949d0ad06abacb41219120b6ce47f613f57\", IPv4: dial tcp4 127.0.0.1:8000: connect: connection refused IPv6 dial tcp6 [::1]:8000: connect: connection refused "
+error: lost connection to pod

@@ -1,0 +1,47 @@
+{
+  "result": "pass",
+  "verified_at": "2026-12-05T07:01:05.424921+00:00",
+  "scope": "Individual scenario runs after fixes; the initial all-scenarios run stopped on failures retained in evidence.",
+  "reports": {
+    "kubernetes": {
+      "result": "pass",
+      "finished_at": "2026-12-05T06:41:40.831400+00:00",
+      "report": "kubernetes.json"
+    },
+    "qos": {
+      "result": "pass",
+      "finished_at": "2026-12-05T06:46:14.613184+00:00",
+      "report": "qos.json"
+    },
+    "graceful-shutdown": {
+      "result": "pass",
+      "finished_at": "2026-12-05T06:46:35.277753+00:00",
+      "report": "graceful-shutdown.json"
+    },
+    "releases": {
+      "result": "pass",
+      "finished_at": "2026-12-05T06:51:47.799514+00:00",
+      "report": "releases.json"
+    },
+    "cpu-throttling": {
+      "result": "pass",
+      "finished_at": "2026-12-05T06:56:49.826420+00:00",
+      "report": "cpu-throttling.json"
+    },
+    "hpa": {
+      "result": "pass",
+      "finished_at": "2026-12-05T07:00:03.105945+00:00",
+      "report": "hpa.json"
+    },
+    "pending-capacity": {
+      "result": "pass",
+      "finished_at": "2026-12-05T07:00:05.592327+00:00",
+      "report": "pending-capacity.json"
+    },
+    "database-backup": {
+      "result": "pass",
+      "finished_at": "2026-12-05T07:00:07.448047+00:00",
+      "report": "database-backup.json"
+    }
+  }
+}

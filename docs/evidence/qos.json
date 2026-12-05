@@ -1,0 +1,60 @@
+{
+  "result": "pass",
+  "checks": [
+    {
+      "check": "base",
+      "observed": {
+        "qos": [
+          "Burstable",
+          "Burstable",
+          "Burstable"
+        ],
+        "resources": {
+          "limits": {
+            "cpu": "500m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        }
+      },
+      "result": "pass"
+    },
+    {
+      "check": "qos-guaranteed",
+      "observed": {
+        "qos": [
+          "Guaranteed",
+          "Guaranteed",
+          "Guaranteed"
+        ],
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          }
+        }
+      },
+      "result": "pass"
+    },
+    {
+      "check": "qos-best-effort",
+      "observed": {
+        "qos": [
+          "BestEffort",
+          "BestEffort",
+          "BestEffort"
+        ],
+        "resources": {}
+      },
+      "result": "pass"
+    }
+  ],
+  "finished_at": "2026-12-05T06:46:14.613184+00:00"
+}

@@ -13,9 +13,22 @@ from scripts.highload.capacity import qos
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def verify_objects(objects):
+def verify_objects(objects, expected_namespace):
     inventory = {(obj["kind"], obj["metadata"]["name"]): obj for obj in objects}
     assert len(inventory) == len(objects), "Duplicate object names"
+    cluster_kinds = {"Namespace", "ClusterRole", "ClusterRoleBinding", "IngressClass", "APIService"}
+    for obj in objects:
+        if obj["kind"] == "Namespace":
+            assert obj["metadata"]["name"] == expected_namespace, "Incorrect Namespace name"
+        elif obj["kind"] not in cluster_kinds:
+            assert obj["metadata"].get("namespace") == expected_namespace, (
+                "Incorrect resource namespace",
+                obj["kind"],
+                obj["metadata"]["name"],
+            )
+        for subject in obj.get("subjects", []):
+            if subject["kind"] == "ServiceAccount":
+                assert subject.get("namespace") == expected_namespace, "Incorrect RBAC namespace"
     workloads = [obj for obj in objects if obj["kind"] in {"Deployment", "StatefulSet"}]
     for workload in workloads:
         pod = workload["spec"]["template"]
@@ -90,7 +103,8 @@ def verify_objects(objects):
 def validate_profile(name, folder, kubeconform):
     rendered = subprocess.check_output(["kubectl", "kustomize", str(folder)], text=True)
     objects = list(yaml.safe_load_all(rendered))
-    inventory = verify_objects(objects)
+    expected_namespace = "kube-system" if name == "metrics-server" else "sis4"
+    inventory = verify_objects(objects, expected_namespace)
     result = {"profile": name, "objects": len(objects), "references": "pass"}
     api = inventory.get(("Deployment", "shortener"))
     if api:

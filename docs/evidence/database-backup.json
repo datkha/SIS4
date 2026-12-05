@@ -1,0 +1,17 @@
+{
+  "result": "pass",
+  "scope": "logical backup restore, not database failover or a measured RPO",
+  "checks": [
+    {
+      "check": "backup_restored_into_separate_database",
+      "observed": {
+        "dump_bytes": 6720,
+        "fixture_code": "lbLueU3a",
+        "restore_check_elapsed_s": 0.36351029109209776,
+        "source_database_overwritten": false
+      },
+      "result": "pass"
+    }
+  ],
+  "finished_at": "2026-12-05T07:00:07.448047+00:00"
+}

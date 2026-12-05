@@ -1,0 +1,30 @@
+{
+  "result": "pass",
+  "node_autoscaler_installed": false,
+  "checks": [
+    {
+      "check": "pending_due_to_placement_capacity",
+      "observed": {
+        "cpu_request_per_pod_m": 7000,
+        "replicas": 3,
+        "workers": 2,
+        "conditions": [
+          [
+            {
+              "lastProbeTime": null,
+              "lastTransitionTime": "2026-12-05T07:00:05Z",
+              "message": "0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. no new claims to deallocate, preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.",
+              "observedGeneration": 1,
+              "reason": "Unschedulable",
+              "status": "False",
+              "type": "PodScheduled"
+            }
+          ]
+        ]
+      },
+      "result": "pass"
+    }
+  ],
+  "explanation": "A suitably configured node autoscaler could add an eligible worker; this kind lab does not provision one",
+  "finished_at": "2026-12-05T07:00:05.592327+00:00"
+}

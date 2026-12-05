@@ -1,0 +1,72 @@
+{
+  "result": "pass",
+  "scope": "image build marker changes; same functional application code",
+  "checks": [
+    {
+      "check": "rolling",
+      "observed": {
+        "builds": {
+          "v2": 100
+        },
+        "replica_sets": 4
+      },
+      "result": "pass"
+    },
+    {
+      "check": "blue_green_prepared",
+      "observed": {
+        "blue_ready": 3,
+        "green_ready": 3,
+        "active": "blue"
+      },
+      "result": "pass"
+    },
+    {
+      "check": "blue_green_switch",
+      "observed": {
+        "selector": {
+          "app": "shortener",
+          "track": "green"
+        }
+      },
+      "result": "pass"
+    },
+    {
+      "check": "blue_green_rollback",
+      "observed": {
+        "active": "blue"
+      },
+      "result": "pass"
+    },
+    {
+      "check": "canary_90_10",
+      "observed": {
+        "observed": {
+          "v1": 180,
+          "v2": 20
+        },
+        "observed_v2_fraction": 0.1
+      },
+      "result": "pass"
+    },
+    {
+      "check": "canary_promotion",
+      "observed": {
+        "builds": {
+          "v2": 100
+        }
+      },
+      "result": "pass"
+    },
+    {
+      "check": "canary_rollback",
+      "observed": {
+        "builds": {
+          "v1": 100
+        }
+      },
+      "result": "pass"
+    }
+  ],
+  "finished_at": "2026-12-05T06:51:47.799514+00:00"
+}

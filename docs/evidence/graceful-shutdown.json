@@ -1,0 +1,23 @@
+{
+  "result": "pass",
+  "checks": [
+    {
+      "check": "inflight_http_completed",
+      "observed": {
+        "status": 200,
+        "seconds_since_deletion": 6.9529455420561135,
+        "readiness_503_seen": true,
+        "pod": "shortener-666875756c-29lr9"
+      },
+      "result": "pass"
+    },
+    {
+      "check": "replacement_ready",
+      "observed": {
+        "ready_pods": 3
+      },
+      "result": "pass"
+    }
+  ],
+  "finished_at": "2026-12-05T06:46:35.277753+00:00"
+}

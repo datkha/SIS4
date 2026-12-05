@@ -1,0 +1,9 @@
+{
+  "checked_at": "2026-12-05T06:38:05.626969+00:00",
+  "docker_version": "29.2.1",
+  "docker_cpus": 10,
+  "docker_memory_bytes": 8217059328,
+  "platform": "local kind on Docker Desktop; nodes share one physical computer",
+  "kubernetes_target": "1.34.3",
+  "kind_target": "0.31.0"
+}

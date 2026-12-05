@@ -83,9 +83,22 @@ def main():
             client = next(
                 (p for p in candidates if p["spec"]["nodeName"] != first_node), candidates[0]
             )
-            url = "http://cpu-lab.sis4.svc.cluster.local/api/v1/lab/work"
+            # Isolate CPU latency from Service endpoint withdrawal under pressure.
+            # Readiness failures remain important and are recorded separately below.
+            url = f"http://{pod['status']['podIP']}:8000/api/v1/lab/work"
+            result = {
+                "profile": profile,
+                "pod_uid": pod["metadata"]["uid"],
+                "node": first_node,
+                "qos": pod["status"].get("qosClass"),
+                "resources": pod["spec"]["containers"][0]["resources"],
+                "target_url": url,
+                "target_scope": "direct Pod IP; bypasses Service readiness for CPU isolation",
+                "trials": [],
+            }
+            report["profiles"].append(result)
             run_load(url, requests=20, client_pod=client["metadata"]["name"])
-            trials = []
+            trials = result["trials"]
             for _ in range(args.trials):
                 before = stats(pod_name)
                 measured = run_load(
@@ -95,7 +108,12 @@ def main():
                     client_pod=client["metadata"]["name"],
                 )
                 after = stats(pod_name)
-                assert get("pod", pod_name)["metadata"]["uid"] == pod["metadata"]["uid"]
+                current = get("pod", pod_name)
+                assert current["metadata"]["uid"] == pod["metadata"]["uid"]
+                assert (
+                    current["status"]["containerStatuses"][0]["restartCount"]
+                    == (pod["status"]["containerStatuses"][0]["restartCount"])
+                ), "Container restarted during the CPU experiment"
                 delta = {
                     name: after["values"].get(name, 0) - before["values"].get(name, 0)
                     for name in ["nr_periods", "nr_throttled", "throttled_usec"]
@@ -107,19 +125,26 @@ def main():
                 measured["throttled_period_fraction"] = (
                     delta["nr_throttled"] / delta["nr_periods"] if delta["nr_periods"] else None
                 )
-                assert measured["successes"] and not measured["errors"], measured["errors"]
                 trials.append(measured)
+                assert measured["successes"] and not measured["errors"], measured["errors"]
             resources = pod["spec"]["containers"][0]["resources"]
-            result = {
-                "profile": profile,
-                "pod_uid": pod["metadata"]["uid"],
-                "node": first_node,
-                "qos": pod["status"].get("qosClass"),
-                "resources": resources,
-                "trials": trials,
-                "median_trial_p99_ms": statistics.median(t["p99_ms"] for t in trials),
-            }
-            report["profiles"].append(result)
+            result["median_trial_p99_ms"] = statistics.median(t["p99_ms"] for t in trials)
+            events = kubectl(
+                "-n",
+                NS,
+                "get",
+                "events",
+                "--field-selector",
+                f"involvedObject.name={pod_name}",
+                "-o",
+                "json",
+                as_json=True,
+            )
+            result["warning_events"] = [
+                {"reason": event["reason"], "message": event["message"]}
+                for event in events["items"]
+                if event.get("type") == "Warning"
+            ]
             record(
                 report,
                 profile,

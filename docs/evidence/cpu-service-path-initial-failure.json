@@ -1,0 +1,7 @@
+{
+  "result": "fail",
+  "experiment": "fixed PBKDF2 fixture, not URL-redirect throughput",
+  "profiles": [],
+  "error": "{'ConnectionRefusedError': 6}",
+  "finished_at": "2026-12-05T06:53:12.028968+00:00"
+}

@@ -55,11 +55,15 @@ def main():
             observed_unready = False
             # The 7s fixture spans the 5s preStop delay and the following SIGTERM.
             while not running.done():
-                try:
-                    status, _ = request("/health/ready", port=18084, timeout=1)
-                    observed_unready |= status == 503
-                except OSError:
-                    pass  # The HTTP listener stops accepting connections after SIGTERM.
+                if not observed_unready:
+                    try:
+                        status, _ = request("/health/ready", port=18084, timeout=1)
+                        observed_unready = status == 503
+                    except OSError:
+                        pass
+                # Once 503 is observed, preserve only the existing slow connection.
+                # A new connection after SIGTERM can make kubectl port-forward exit
+                # on connection-refused and tear down all its multiplexed streams.
                 time.sleep(0.2)
             status, data = running.result()
             assert status == 200 and data["token"] == token, (status, data)

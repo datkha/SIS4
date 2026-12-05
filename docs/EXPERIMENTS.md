@@ -2,7 +2,7 @@
 
 Run from the repository root. Start with `uv sync --frozen` and `./scripts/k8s/up.sh`. The setup must finish before live experiments can work. All Kubernetes commands use the project kubeconfig and `kind-sis4`. Do not run experiments concurrently.
 
-The current delivery contains offline evidence only. The following commands are prepared experiments; their expected observations are hypotheses until a live report exists with `result: pass`.
+Recorded local observations are listed in [VERIFICATION.md](VERIFICATION.md). Re-running an experiment replaces its current JSON report, including with a failure result if a check fails. Expected behavior is not a substitute for reading the actual report.
 
 | Command | What is changed and checked | Report in `docs/evidence/` |
 |---|---|---|
@@ -20,7 +20,7 @@ The current delivery contains offline evidence only. The following commands are 
 
 `ENABLE_LAB_ENDPOINTS` defaults to false in application settings. The isolated Kubernetes lab explicitly enables it. `/api/v1/lab/work` and `/slow` require the same API key as authenticated operations. Work iterations are fixed by configuration, not supplied by the caller. PBKDF2 runs in a worker thread so the event loop can answer probes.
 
-The experiment compares 100m and 1000m CPU limits while keeping the target node, work, request size, concurrency, request CPU and memory settings constant. The target is a separate `cpu-lab` Pod. The load generator uses another API Pod, preferably on another kind worker. Both workers still share one physical computer, so CPU contention and laptop state affect results.
+The experiment compares 100m and 1000m CPU limits while keeping the target node, work, request size, concurrency, request CPU and memory settings constant. The target is a separate `cpu-lab` Pod, addressed directly by its Pod IP to isolate CPU latency from Service readiness withdrawal. Warning events, including probe failures, are recorded separately. This bypass is only for the experiment and does not demonstrate normal Service availability. The load generator uses another API Pod, preferably on another kind worker. Both workers still share one physical computer, so CPU contention and laptop state affect results.
 
 For each trial the report includes:
 
@@ -43,7 +43,7 @@ Do not invent an improvement factor if the result is noisy or higher limits do n
 
 `/api/v1/instance` reports an image build marker, Pod, node and a separate configuration revision. The v1/v2 images differ in their baked marker only. The release script checks routing at stable stages. It does not continuously sample every request during a transition, and does not prove zero downtime.
 
-Blue-green preparation retains three existing stable v1 Pods as blue and starts three green v2 Pods. The Service selector changes only after green is Ready. Canary uses explicit 90/10 weights in Traefik, independently of the 3:1 replica ratio. Promotion reloads routing by a controller rollout in this single-Traefik teaching setup; a short interruption is possible. Database schemas must stay compatible across both fleets.
+Blue-green preparation retains three existing stable v1 Pods as blue and starts three green v2 Pods. The Service selector changes only after green is Ready. Canary uses explicit 90/10 weights in Traefik, independently of the 3:1 replica ratio. Promotion reloads routing by a controller rollout in this single-Traefik teaching setup; a short interruption is possible. The script waits for the old controller Pod to finish and routing to respond before sampling the distribution. Database schemas must stay compatible across both fleets.
 
 ## HPA and Pending Pods
 
@@ -55,7 +55,7 @@ The capacity scenario intentionally creates a scheduler problem through CPU requ
 
 ## Shutdown and data
 
-The shutdown scenario uses Pod port-forward on local port 18084 to observe the selected Pod even after it leaves normal Service routing. A 7-second fixture starts before deletion. preStop marks draining and waits 5 seconds; Uvicorn then receives SIGTERM and can wait up to 8 seconds for current HTTP work. Readiness 503 plus a completed response verifies that specific sequence. It does not simulate a power failure.
+The shutdown scenario uses Pod port-forward on local port 18084 to observe the selected Pod even after it leaves normal Service routing. A 7-second fixture starts before deletion. preStop marks draining and waits 5 seconds; Uvicorn then receives SIGTERM and can wait up to 8 seconds for current HTTP work. After the first readiness 503, the client stops opening probe connections: a connection refused after listener shutdown can terminate kubectl's entire multiplexed forwarding tunnel and falsely interrupt the existing request. Readiness 503 plus a completed response verifies that specific sequence. It does not simulate a power failure.
 
 The backup scenario never restores over the source database. Its measured duration covers this small logical restore check, not the recovery time for a large production database. `.local/backup.dump` stays local and is excluded from Git and the submission archive. Keeping a backup only on the same laptop is not a disaster recovery strategy.
 

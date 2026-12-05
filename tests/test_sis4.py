@@ -7,6 +7,7 @@ import pytest
 
 from scripts.highload.capacity import cpu_millis, memory_mib, node_lower_bound, qos
 from scripts.highload.load import percentile
+from scripts.highload.runtime import request
 from shortener.config import Settings
 from shortener.http_api import create_app
 from shortener.lifecycle import DrainState
@@ -115,6 +116,20 @@ def test_quantiles_handle_small_and_empty_samples():
     assert percentile([], 0.99) is None
     assert percentile([3, 1, 2], 0.99) == 3
     assert percentile([100, 1, 2, 3], 0.50) == 2
+
+
+def test_plaintext_ingress_error_preserves_http_status(monkeypatch):
+    closed = []
+    connection = SimpleNamespace(
+        request=lambda *args: None,
+        getresponse=lambda: SimpleNamespace(status=503, read=lambda: b"Service Unavailable"),
+        close=lambda: closed.append(True),
+    )
+    monkeypatch.setattr(
+        "scripts.highload.runtime.http.client.HTTPConnection", lambda *args, **kwargs: connection
+    )
+    assert request("/api/v1/instance") == (503, {"raw": "Service Unavailable"})
+    assert closed == [True]
 
 
 def test_qos_accounts_for_every_container():
