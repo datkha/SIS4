@@ -1,5 +1,7 @@
 # SIS 4 — Kubernetes for highload II
 
+Repository for submission: [datkha/SIS4](https://github.com/datkha/SIS4).
+
 **Syrym Datkha, group P1.** I extended my Python URL shortener from SIS 3 with resource and QoS profiles, graceful shutdown, CPU-based HPA, release strategies, database restore checks and a capacity model.
 
 **Verification status, 5 December 2026:** the local cluster is running. All **42 tests** and all **7 SIS4 scenarios** passed in recorded runs. HPA reached 6 Ready API Pods from an initial 3; canary routing returned 180 v1 and 20 v2 responses out of 200; the database dump restored successfully into a separate database. See [verification](docs/VERIFICATION.md), [experiment instructions](docs/EXPERIMENTS.md) and [the Russian defense guide](docs/DEFENSE_RU.md).
